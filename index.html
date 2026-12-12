@@ -1,342 +1,180 @@
 
 
-/* ======================================
-   1. CONFIGURACIÓN GENERAL
-====================================== */
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Tiendita</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+<body>
 
-body {
-    font-family: Arial, sans-serif;
-    background: #f4f6f8;
-    color: #222;
-}
+    <header class="header">
+        <div>
+            <h1>Mi Tiendita</h1>
+            <p>Consulta y administración de precios</p>
+        </div>
+    </header>
 
-/* ======================================
-   2. ENCABEZADO
-====================================== */
+    <main class="container">
 
-.header {
-    background: #166534;
-    color: white;
-    padding: 24px 20px;
-}
+        <!-- BUSCADOR -->
+        <section class="search-section">
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Buscar producto o código..."
+                autocomplete="off"
+            >
 
-.header h1 {
-    font-size: 26px;
-}
+            <button id="scanButton" class="btn btn-secondary">
+                Escanear código
+            </button>
+        </section>
 
-.header p {
-    margin-top: 5px;
-    color: #dcfce7;
-}
+        <!-- ESCÁNER -->
+        <section id="scannerSection" class="scanner hidden">
 
-/* ======================================
-   3. CONTENEDOR
-====================================== */
+            <video id="video" autoplay playsinline></video>
 
-.container {
-    width: 100%;
-    max-width: 800px;
-    margin: auto;
-    padding: 20px;
-}
+            <button id="stopScanButton" class="btn btn-danger">
+                Cerrar cámara
+            </button>
 
-/* ======================================
-   4. BUSCADOR
-====================================== */
+            <p id="scannerStatus">
+                Preparando cámara...
+            </p>
 
-.search-section {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 20px;
-}
+        </section>
 
-input {
-    width: 100%;
-    padding: 14px;
-    border: 1px solid #ddd;
-    border-radius: 9px;
-    font-size: 16px;
-    background: white;
-}
+        <!-- ACCIONES -->
+        <section class="actions">
 
-input:focus {
-    outline: 2px solid #16a34a;
-    border-color: transparent;
-}
+            <button id="addButton" class="btn btn-primary">
+                + Agregar producto
+            </button>
 
-/* ======================================
-   5. BOTONES
-====================================== */
+            <p id="productCount">0 productos registrados</p>
 
-.btn {
-    padding: 14px;
-    border: none;
-    border-radius: 9px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-}
+        </section>
 
-.btn-primary {
-    background: #16a34a;
-    color: white;
-}
+        <!-- FORMULARIO -->
+        <section id="formSection" class="form-section hidden">
 
-.btn-secondary {
-    background: #e5e7eb;
-    color: #222;
-}
+            <h2 id="formTitle">Nuevo producto</h2>
 
-.btn-danger {
-    background: #dc2626;
-    color: white;
-}
+            <form id="productForm">
 
-.btn:hover {
-    opacity: 0.9;
-}
+                <input type="hidden" id="productId">
 
-/* ======================================
-   6. ACCIONES
-====================================== */
+                <label for="productName">
+                    Nombre del producto
+                </label>
 
-.actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 25px;
-}
+                <input
+                    type="text"
+                    id="productName"
+                    placeholder="Ej. Coca-Cola"
+                    required
+                >
 
-#productCount {
-    color: #666;
-    font-size: 14px;
-}
+                <label for="productBarcode">
+                    Código de barras
+                </label>
 
-/* ======================================
-   7. FORMULARIO
-====================================== */
+                <input
+                    type="text"
+                    id="productBarcode"
+                    placeholder="Ej. 7501234567890"
+                    inputmode="numeric"
+                >
 
-.form-section {
-    background: white;
-    padding: 20px;
-    border-radius: 12px;
-    margin-bottom: 25px;
-    box-shadow: 0 2px 8px #0000000d;
-}
+                <label for="productPrice">
+                    Precio (Bs)
+                </label>
 
-.form-section h2 {
-    margin-bottom: 20px;
-}
+                <input
+                    type="number"
+                    id="productPrice"
+                    placeholder="0.00"
+                    min="0"
+                    step="0.01"
+                    required
+                >
 
-form label {
-    display: block;
-    margin: 14px 0 7px;
-    font-weight: bold;
-    font-size: 14px;
-}
+                <label for="productPresentation">
+                    Presentación
+                </label>
 
-.form-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 20px;
-}
+                <input
+                    type="text"
+                    id="productPresentation"
+                    placeholder="Ej. Botella de 2 litros"
+                >
 
-/* ======================================
-   8. FOTOGRAFÍAS
-====================================== */
+                <!-- FOTOGRAFÍA -->
+                <label for="productImage">
+                    Fotografía del producto
+                </label>
 
-.image-preview-container {
-    margin-top: 12px;
-}
+                <input
+                    type="file"
+                    id="productImage"
+                    accept="image/*"
+                    capture="environment"
+                >
 
-.image-preview {
-    width: 150px;
-    height: 150px;
-    object-fit: contain;
-    border: 1px solid #ddd;
-    border-radius: 12px;
-    background: white;
-    margin-bottom: 8px;
-}
+                <div class="image-preview-container">
 
-#imageStatus {
-    color: #666;
-    font-size: 13px;
-    line-height: 1.5;
-}
+                    <img
+                        id="imagePreview"
+                        class="image-preview hidden"
+                        alt="Vista previa del producto"
+                    >
 
-.product-photo {
-    width: 100px;
-    height: 100px;
-    object-fit: contain;
-    border-radius: 10px;
-    background: white;
-    border: 1px solid #eee;
-    flex-shrink: 0;
-}
+                    <p id="imageStatus">
+                        La fotografía se buscará automáticamente
+                        por código de barras.
+                    </p>
 
-/* ======================================
-   9. PRODUCTOS
-====================================== */
+                </div>
 
-.products-section h2 {
-    margin-bottom: 15px;
-}
+                <!-- BOTONES -->
+                <div class="form-actions">
 
-.products-list {
-    display: grid;
-    gap: 12px;
-}
+                    <button type="submit" class="btn btn-primary">
+                        Guardar producto
+                    </button>
 
-.product-card {
-    background: white;
-    padding: 18px;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px #0000000d;
-}
+                    <button
+                        type="button"
+                        id="cancelButton"
+                        class="btn btn-secondary"
+                    >
+                        Cancelar
+                    </button>
 
-.product-info {
-    flex: 1;
-}
+                </div>
 
-.product-info h3 {
-    font-size: 18px;
-    margin-bottom: 6px;
-}
+            </form>
 
-.product-info p {
-    color: #666;
-    font-size: 14px;
-    margin-top: 4px;
-}
+        </section>
 
-.product-price {
-    color: #15803d;
-    font-size: 23px;
-    font-weight: bold;
-    margin: 12px 0;
-}
+        <!-- LISTA DE PRODUCTOS -->
+        <section class="products-section">
 
-.product-buttons {
-    display: flex;
-    gap: 10px;
-    margin-top: 12px;
-}
+            <h2>Productos registrados</h2>
 
-.product-buttons button {
-    flex: 1;
-    font-size: 14px;
-    padding: 10px;
-}
+            <div id="productsList" class="products-list"></div>
 
-/* ======================================
-   10. ESCÁNER
-====================================== */
+        </section>
 
-.scanner {
-    background: white;
-    padding: 15px;
-    border-radius: 12px;
-    margin-bottom: 20px;
-    text-align: center;
-}
+    </main>
 
-.scanner video {
-    width: 100%;
-    max-height: 300px;
-    object-fit: cover;
-    border-radius: 10px;
-    background: black;
-    margin-bottom: 12px;
-}
+    <script src="app.js"></script>
 
-.scanner p {
-    margin-top: 10px;
-    color: #555;
-}
+</body>
+</html>
 
-/* ======================================
-   11. MENSAJES
-====================================== */
-
-.empty-message {
-    text-align: center;
-    padding: 35px 15px;
-    color: #777;
-    background: white;
-    border-radius: 12px;
-}
-
-.hidden {
-    display: none !important;
-}
-
-/* ======================================
-   12. COMPUTADORA
-====================================== */
-
-@media (min-width: 600px) {
-
-    .search-section {
-        flex-direction: row;
-    }
-
-    .search-section input {
-        flex: 1;
-    }
-
-    .form-actions {
-        flex-direction: row;
-    }
-
-    .form-actions button {
-        flex: 1;
-    }
-
-    .product-card {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
-    }
-
-    .product-price {
-        margin: 12px 0;
-    }
-
-    .product-buttons {
-        min-width: 170px;
-    }
-
-}
-
-/* ======================================
-   13. CELULAR
-====================================== */
-
-@media (max-width: 599px) {
-
-    .product-card {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-    }
-
-    .product-photo {
-        width: 120px;
-        height: 120px;
-        align-self: center;
-    }
-
-}
