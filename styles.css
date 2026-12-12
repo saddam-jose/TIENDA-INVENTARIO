@@ -1,0 +1,259 @@
+
+/* CONFIGURACIÓN GENERAL */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    color: #222;
+}
+
+/* ENCABEZADO */
+
+.header {
+    background: #166534;
+    color: white;
+    padding: 24px 20px;
+}
+
+.header h1 {
+    font-size: 26px;
+}
+
+.header p {
+    margin-top: 5px;
+    color: #dcfce7;
+}
+
+/* CONTENEDOR */
+
+.container {
+    width: 100%;
+    max-width: 800px;
+    margin: auto;
+    padding: 20px;
+}
+
+/* BUSCADOR */
+
+.search-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    font-size: 16px;
+    background: white;
+}
+
+input:focus {
+    outline: 2px solid #16a34a;
+    border-color: transparent;
+}
+
+/* BOTONES */
+
+.btn {
+    padding: 14px;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: #16a34a;
+    color: white;
+}
+
+.btn-secondary {
+    background: #e5e7eb;
+    color: #222;
+}
+
+.btn-danger {
+    background: #dc2626;
+    color: white;
+}
+
+.btn:hover {
+    opacity: 0.9;
+}
+
+/* ACCIONES */
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+#productCount {
+    color: #666;
+    font-size: 14px;
+}
+
+/* FORMULARIO */
+
+.form-section {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px #0000000d;
+}
+
+.form-section h2 {
+    margin-bottom: 20px;
+}
+
+form label {
+    display: block;
+    margin: 14px 0 7px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* PRODUCTOS */
+
+.products-section h2 {
+    margin-bottom: 15px;
+}
+
+.products-list {
+    display: grid;
+    gap: 12px;
+}
+
+.product-card {
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #0000000d;
+}
+
+.product-info h3 {
+    font-size: 18px;
+    margin-bottom: 6px;
+}
+
+.product-info p {
+    color: #666;
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+.product-price {
+    color: #15803d;
+    font-size: 23px;
+    font-weight: bold;
+    margin: 12px 0;
+}
+
+.product-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.product-buttons button {
+    flex: 1;
+    font-size: 14px;
+    padding: 10px;
+}
+
+/* ESCÁNER */
+
+.scanner {
+    background: white;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.scanner video {
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: black;
+    margin-bottom: 12px;
+}
+
+.scanner p {
+    margin-top: 10px;
+    color: #555;
+}
+
+/* UTILIDADES */
+
+.hidden {
+    display: none !important;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 35px 15px;
+    color: #777;
+    background: white;
+    border-radius: 12px;
+}
+
+/* COMPUTADOR */
+
+@media (min-width: 600px) {
+
+    .search-section {
+        flex-direction: row;
+    }
+
+    .search-section input {
+        flex: 1;
+    }
+
+    .form-actions {
+        flex-direction: row;
+    }
+
+    .form-actions button {
+        flex: 1;
+    }
+
+    .product-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .product-price {
+        margin: 0;
+    }
+
+    .product-buttons {
+        min-width: 170px;
+    }
+}
