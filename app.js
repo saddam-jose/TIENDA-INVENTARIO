@@ -25,28 +25,245 @@ const scannerSection = document.getElementById("scannerSection");
 const video = document.getElementById("video");
 const scannerStatus = document.getElementById("scannerStatus");
 
+const productImageInput = document.getElementById("productImage");
+const imagePreview = document.getElementById("imagePreview");
+const imageStatus = document.getElementById("imageStatus");
+
 
 // ======================================
 // 2. BASE DE DATOS LOCAL
 // ======================================
 
-// Por ahora los productos se guardan
-// en el almacenamiento del navegador.
+let products = [];
 
-let products = JSON.parse(
-    localStorage.getItem("miTiendaProductos") || "[]"
-);
+try {
+    products = JSON.parse(
+        localStorage.getItem("miTiendaProductos") || "[]"
+    );
+
+    if (!Array.isArray(products)) {
+        products = [];
+    }
+
+} catch (error) {
+    console.error("Error al cargar productos:", error);
+    products = [];
+}
+
 
 function saveProducts() {
-    localStorage.setItem(
-        "miTiendaProductos",
-        JSON.stringify(products)
-    );
+
+    try {
+        localStorage.setItem(
+            "miTiendaProductos",
+            JSON.stringify(products)
+        );
+
+        return true;
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            "No se pudieron guardar los productos. " +
+            "El almacenamiento del navegador podría estar lleno."
+        );
+
+        return false;
+    }
 }
 
 
 // ======================================
-// 3. MOSTRAR PRODUCTOS
+// 3. FOTOGRAFÍAS
+// ======================================
+
+// Aquí se guarda la foto seleccionada o encontrada.
+
+let selectedImage = "";
+
+
+// Mostrar fotografía en la vista previa.
+
+function showImage(image) {
+
+    selectedImage = image || "";
+
+    if (selectedImage) {
+
+        imagePreview.src = selectedImage;
+        imagePreview.classList.remove("hidden");
+
+    } else {
+
+        imagePreview.src = "";
+        imagePreview.classList.add("hidden");
+    }
+}
+
+
+// Comprimir una fotografía para ocupar menos espacio.
+
+async function compressImage(file) {
+
+    const bitmap = await createImageBitmap(file);
+
+    const maxSize = 600;
+
+    const scale = Math.min(
+        1,
+        maxSize / Math.max(bitmap.width, bitmap.height)
+    );
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+
+    const context = canvas.getContext("2d");
+
+    context.drawImage(
+        bitmap,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    bitmap.close();
+
+    return canvas.toDataURL("image/jpeg", 0.65);
+}
+
+
+// Seleccionar fotografía manualmente.
+
+productImageInput.addEventListener("change", async () => {
+
+    const file = productImageInput.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+
+        alert("Selecciona un archivo de imagen.");
+        return;
+    }
+
+    try {
+
+        imageStatus.textContent =
+            "Procesando fotografía...";
+
+        const compressedImage = await compressImage(file);
+
+        showImage(compressedImage);
+
+        imageStatus.textContent =
+            "Fotografía seleccionada manualmente.";
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("No se pudo procesar la fotografía.");
+
+        imageStatus.textContent =
+            "Intenta seleccionar otra fotografía.";
+    }
+});
+
+
+// ======================================
+// 4. BUSCAR PRODUCTO AUTOMÁTICAMENTE
+// ======================================
+
+async function lookupProduct(barcode) {
+
+    if (!/^\d{8,14}$/.test(barcode)) {
+        return;
+    }
+
+    imageStatus.textContent =
+        "Buscando producto en el catálogo...";
+
+    try {
+
+        const url =
+            `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barcode)}.json`;
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Error en la consulta.");
+        }
+
+        const data = await response.json();
+
+        if (data.status !== 1 || !data.product) {
+
+            imageStatus.textContent =
+                "Producto no encontrado. Puedes registrarlo manualmente.";
+
+            return;
+        }
+
+        const product = data.product;
+
+        // Completar el nombre si está vacío.
+
+        if (
+            !productName.value.trim() &&
+            product.product_name
+        ) {
+            productName.value = product.product_name;
+        }
+
+        // Buscar fotografía.
+
+        const image =
+            product.image_front_url ||
+            product.image_url ||
+            "";
+
+        // No reemplazar una foto elegida manualmente.
+
+        if (!selectedImage && image) {
+
+            showImage(image);
+
+            imageStatus.textContent =
+                "Fotografía encontrada automáticamente.";
+
+        } else if (!image && !selectedImage) {
+
+            imageStatus.textContent =
+                "Producto encontrado, pero no tiene fotografía.";
+
+        }
+
+    } catch (error) {
+
+        console.error("Error al buscar producto:", error);
+
+        imageStatus.textContent =
+            "No se pudo realizar la búsqueda. Puedes agregar una foto manualmente.";
+    }
+}
+
+
+// Buscar cuando se introduce o modifica un código.
+
+productBarcode.addEventListener("change", () => {
+
+    lookupProduct(productBarcode.value.trim());
+
+});
+
+
+// ======================================
+// 5. MOSTRAR PRODUCTOS
 // ======================================
 
 function renderProducts() {
@@ -55,10 +272,17 @@ function renderProducts() {
         .trim()
         .toLowerCase();
 
-    const filteredProducts = products.filter(product =>
-        product.name.toLowerCase().includes(search) ||
-        (product.barcode || "").toLowerCase().includes(search)
-    );
+    const filteredProducts = products.filter(product => {
+
+        const name = String(product.name || "").toLowerCase();
+
+        const barcode = String(product.barcode || "").toLowerCase();
+
+        return (
+            name.includes(search) ||
+            barcode.includes(search)
+        );
+    });
 
     productCount.textContent =
         `${products.length} productos registrados`;
@@ -69,7 +293,9 @@ function renderProducts() {
 
         productsList.innerHTML = `
             <div class="empty-message">
+
                 <p>No se encontraron productos.</p>
+
                 ${
                     search
                     ? `<button class="btn btn-primary" id="addSearchedProduct">
@@ -77,6 +303,7 @@ function renderProducts() {
                        </button>`
                     : ""
                 }
+
             </div>
         `;
 
@@ -84,9 +311,11 @@ function renderProducts() {
             document.getElementById("addSearchedProduct");
 
         if (addSearchedProduct) {
+
             addSearchedProduct.addEventListener("click", () => {
                 openNewProduct(search);
             });
+
         }
 
         return;
@@ -95,10 +324,25 @@ function renderProducts() {
     filteredProducts.forEach(product => {
 
         const card = document.createElement("article");
+
         card.className = "product-card";
 
         card.innerHTML = `
+
+            ${
+                product.image
+                ? `
+                    <img
+                        src="${escapeHTML(product.image)}"
+                        alt="${escapeHTML(product.name)}"
+                        class="product-photo"
+                    >
+                `
+                : ""
+            }
+
             <div class="product-info">
+
                 <h3>${escapeHTML(product.name)}</h3>
 
                 <p>
@@ -112,9 +356,11 @@ function renderProducts() {
                 <div class="product-price">
                     Bs ${Number(product.price).toFixed(2)}
                 </div>
+
             </div>
 
             <div class="product-buttons">
+
                 <button class="btn btn-secondary edit-btn">
                     Editar
                 </button>
@@ -122,6 +368,7 @@ function renderProducts() {
                 <button class="btn btn-danger delete-btn">
                     Eliminar
                 </button>
+
             </div>
         `;
 
@@ -136,24 +383,30 @@ function renderProducts() {
         );
 
         productsList.appendChild(card);
+
     });
 }
 
 
-// Evita interpretar los nombres como código HTML.
+// Evitar interpretar nombres como código HTML.
+
 function escapeHTML(value) {
+
     return String(value).replace(/[&<>"']/g, character => ({
+
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
         "'": "&#39;"
+
     })[character]);
+
 }
 
 
 // ======================================
-// 4. AGREGAR PRODUCTOS
+// 6. AGREGAR PRODUCTOS
 // ======================================
 
 function openNewProduct(barcode = "") {
@@ -161,9 +414,16 @@ function openNewProduct(barcode = "") {
     productForm.reset();
 
     productId.value = "";
-    productBarcode.value = /^\d{8,14}$/.test(barcode)
-        ? barcode
-        : "";
+
+    showImage("");
+
+    productImageInput.value = "";
+
+    imageStatus.textContent =
+        "La fotografía se buscará automáticamente por código de barras.";
+
+    productBarcode.value =
+        /^\d{8,14}$/.test(barcode) ? barcode : "";
 
     document.getElementById("formTitle").textContent =
         "Nuevo producto";
@@ -175,15 +435,24 @@ function openNewProduct(barcode = "") {
     formSection.scrollIntoView({
         behavior: "smooth"
     });
+
+    // Buscar automáticamente si ya tenemos un código.
+
+    if (productBarcode.value) {
+        lookupProduct(productBarcode.value);
+    }
 }
 
+
 addButton.addEventListener("click", () => {
+
     openNewProduct();
+
 });
 
 
 // ======================================
-// 5. GUARDAR PRODUCTOS
+// 7. GUARDAR PRODUCTOS
 // ======================================
 
 productForm.addEventListener("submit", event => {
@@ -193,59 +462,103 @@ productForm.addEventListener("submit", event => {
     const id = productId.value;
 
     const name = productName.value.trim();
+
     const barcode = productBarcode.value.trim();
+
     const price = Number(productPrice.value);
+
     const presentation = productPresentation.value.trim();
 
-    if (!name || !Number.isFinite(price) || price < 0) {
+    if (
+        !name ||
+        productPrice.value.trim() === "" ||
+        !Number.isFinite(price) ||
+        price < 0
+    ) {
+
         alert("Revisa el nombre y el precio.");
+
         return;
     }
 
     // Evitar códigos duplicados.
+
     const duplicate = products.find(product =>
+
         barcode &&
         product.barcode === barcode &&
         product.id !== id
+
     );
 
     if (duplicate) {
+
         alert("Este código de barras ya está registrado.");
+
         return;
     }
+
+    const previousProducts = [...products];
 
     if (id) {
 
         // Actualizar producto existente.
+
         products = products.map(product =>
+
             product.id === id
-                ? { id, name, barcode, price, presentation }
+                ? {
+                    ...product,
+                    name,
+                    barcode,
+                    price,
+                    presentation,
+                    image: selectedImage
+                }
                 : product
+
         );
 
     } else {
 
         // Crear producto nuevo.
+
         products.push({
+
             id: crypto.randomUUID(),
+
             name,
             barcode,
             price,
-            presentation
+            presentation,
+            image: selectedImage
+
         });
+
     }
 
-    saveProducts();
+    if (!saveProducts()) {
+
+        products = previousProducts;
+
+        return;
+    }
 
     productForm.reset();
+
+    showImage("");
+
     formSection.classList.add("hidden");
 
     renderProducts();
+
+    alert("Producto guardado correctamente.");
+
 });
 
 
 // ======================================
-// 6. EDITAR PRODUCTOS
+// 8. EDITAR PRODUCTOS
 // ======================================
 
 function editProduct(id) {
@@ -255,10 +568,22 @@ function editProduct(id) {
     if (!product) return;
 
     productId.value = product.id;
+
     productName.value = product.name;
+
     productBarcode.value = product.barcode || "";
+
     productPrice.value = product.price;
+
     productPresentation.value = product.presentation || "";
+
+    productImageInput.value = "";
+
+    showImage(product.image || "");
+
+    imageStatus.textContent = product.image
+        ? "Fotografía del producto. Puedes cambiarla."
+        : "Este producto todavía no tiene fotografía.";
 
     document.getElementById("formTitle").textContent =
         "Editar producto";
@@ -268,11 +593,12 @@ function editProduct(id) {
     formSection.scrollIntoView({
         behavior: "smooth"
     });
+
 }
 
 
 // ======================================
-// 7. ELIMINAR PRODUCTOS
+// 9. ELIMINAR PRODUCTOS
 // ======================================
 
 function deleteProduct(id) {
@@ -287,25 +613,33 @@ function deleteProduct(id) {
 
     if (!confirmDelete) return;
 
+    const previousProducts = [...products];
+
     products = products.filter(product =>
         product.id !== id
     );
 
-    saveProducts();
+    if (!saveProducts()) {
+
+        products = previousProducts;
+
+        return;
+    }
+
     renderProducts();
+
 }
 
 
 // ======================================
-// 8. BUSCADOR
+// 10. BUSCADOR
 // ======================================
 
 searchInput.addEventListener("input", renderProducts);
 
 searchInput.addEventListener("keydown", event => {
 
-    // Los lectores USB suelen enviar Enter
-    // después de escribir el código.
+    // Los lectores USB suelen enviar Enter.
 
     if (event.key !== "Enter") return;
 
@@ -316,60 +650,85 @@ searchInput.addEventListener("keydown", event => {
     );
 
     if (product) {
+
         renderProducts();
+
     } else if (/^\d{8,14}$/.test(code)) {
+
         openNewProduct(code);
+
     }
+
 });
 
 
 // ======================================
-// 9. CANCELAR FORMULARIO
+// 11. CANCELAR FORMULARIO
 // ======================================
 
 cancelButton.addEventListener("click", () => {
 
     productForm.reset();
 
+    showImage("");
+
     formSection.classList.add("hidden");
+
 });
 
 
 // ======================================
-// 10. ESCÁNER CON CÁMARA
+// 12. ESCÁNER CON CÁMARA
 // ======================================
 
 let cameraStream = null;
+
 let barcodeDetector = null;
+
 let scanTimer = null;
+
 
 async function startScanner() {
 
     if (!("BarcodeDetector" in window)) {
+
         alert(
             "Tu navegador no admite el escáner integrado. " +
             "Puedes utilizar un lector USB o Bluetooth."
         );
+
+        return;
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+
+        alert(
+            "La cámara requiere HTTPS o localhost."
+        );
+
         return;
     }
 
     try {
 
         barcodeDetector = new BarcodeDetector({
+
             formats: [
                 "ean_13",
                 "ean_8",
                 "upc_a",
                 "upc_e"
             ]
+
         });
 
-        cameraStream = await navigator.mediaDevices
-            .getUserMedia({
-                video: {
-                    facingMode: "environment"
-                }
-            });
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+
+            video: {
+                facingMode: "environment"
+            }
+
+        });
 
         video.srcObject = cameraStream;
 
@@ -392,7 +751,9 @@ async function startScanner() {
         );
 
         stopScanner();
+
     }
+
 }
 
 
@@ -416,15 +777,18 @@ async function scanFrame() {
         }
 
     } catch (error) {
+
         console.error("Error al leer el código:", error);
+
     }
 
     scanTimer = setTimeout(scanFrame, 200);
+
 }
 
 
 // ======================================
-// 11. PROCESAR CÓDIGO ESCANEADO
+// 13. PROCESAR CÓDIGO ESCANEADO
 // ======================================
 
 function handleScannedCode(code) {
@@ -452,21 +816,28 @@ function handleScannedCode(code) {
         );
 
         if (register) {
+
             openNewProduct(code);
+
         }
+
     }
+
 }
 
 
 // ======================================
-// 12. CERRAR ESCÁNER
+// 14. CERRAR ESCÁNER
 // ======================================
 
 function stopScanner() {
 
     if (scanTimer) {
+
         clearTimeout(scanTimer);
+
         scanTimer = null;
+
     }
 
     if (cameraStream) {
@@ -476,15 +847,19 @@ function stopScanner() {
         });
 
         cameraStream = null;
+
     }
 
     video.srcObject = null;
 
     scannerSection.classList.add("hidden");
+
 }
 
 
-// BOTONES DEL ESCÁNER
+// ======================================
+// 15. BOTONES DEL ESCÁNER
+// ======================================
 
 scanButton.addEventListener("click", startScanner);
 
@@ -492,7 +867,8 @@ stopScanButton.addEventListener("click", stopScanner);
 
 
 // ======================================
-// 13. INICIAR APLICACIÓN
+// 16. INICIAR APLICACIÓN
 // ======================================
 
 renderProducts();
+
