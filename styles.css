@@ -1,5 +1,8 @@
 
-/* CONFIGURACIÓN GENERAL */
+
+/* ======================================
+   1. CONFIGURACIÓN GENERAL
+====================================== */
 
 * {
     box-sizing: border-box;
@@ -13,7 +16,9 @@ body {
     color: #222;
 }
 
-/* ENCABEZADO */
+/* ======================================
+   2. ENCABEZADO
+====================================== */
 
 .header {
     background: #166534;
@@ -30,7 +35,9 @@ body {
     color: #dcfce7;
 }
 
-/* CONTENEDOR */
+/* ======================================
+   3. CONTENEDOR
+====================================== */
 
 .container {
     width: 100%;
@@ -39,7 +46,9 @@ body {
     padding: 20px;
 }
 
-/* BUSCADOR */
+/* ======================================
+   4. BUSCADOR
+====================================== */
 
 .search-section {
     display: flex;
@@ -62,7 +71,9 @@ input:focus {
     border-color: transparent;
 }
 
-/* BOTONES */
+/* ======================================
+   5. BOTONES
+====================================== */
 
 .btn {
     padding: 14px;
@@ -92,7 +103,9 @@ input:focus {
     opacity: 0.9;
 }
 
-/* ACCIONES */
+/* ======================================
+   6. ACCIONES
+====================================== */
 
 .actions {
     display: flex;
@@ -108,7 +121,9 @@ input:focus {
     font-size: 14px;
 }
 
-/* FORMULARIO */
+/* ======================================
+   7. FORMULARIO
+====================================== */
 
 .form-section {
     background: white;
@@ -136,7 +151,43 @@ form label {
     margin-top: 20px;
 }
 
-/* PRODUCTOS */
+/* ======================================
+   8. FOTOGRAFÍAS
+====================================== */
+
+.image-preview-container {
+    margin-top: 12px;
+}
+
+.image-preview {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    background: white;
+    margin-bottom: 8px;
+}
+
+#imageStatus {
+    color: #666;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.product-photo {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: white;
+    border: 1px solid #eee;
+    flex-shrink: 0;
+}
+
+/* ======================================
+   9. PRODUCTOS
+====================================== */
 
 .products-section h2 {
     margin-bottom: 15px;
@@ -152,6 +203,10 @@ form label {
     padding: 18px;
     border-radius: 12px;
     box-shadow: 0 2px 8px #0000000d;
+}
+
+.product-info {
+    flex: 1;
 }
 
 .product-info h3 {
@@ -184,7 +239,9 @@ form label {
     padding: 10px;
 }
 
-/* ESCÁNER */
+/* ======================================
+   10. ESCÁNER
+====================================== */
 
 .scanner {
     background: white;
@@ -208,11 +265,9 @@ form label {
     color: #555;
 }
 
-/* UTILIDADES */
-
-.hidden {
-    display: none !important;
-}
+/* ======================================
+   11. MENSAJES
+====================================== */
 
 .empty-message {
     text-align: center;
@@ -222,7 +277,13 @@ form label {
     border-radius: 12px;
 }
 
-/* COMPUTADOR */
+.hidden {
+    display: none !important;
+}
+
+/* ======================================
+   12. COMPUTADORA
+====================================== */
 
 @media (min-width: 600px) {
 
@@ -250,10 +311,33 @@ form label {
     }
 
     .product-price {
-        margin: 0;
+        margin: 12px 0;
     }
 
     .product-buttons {
         min-width: 170px;
     }
+
 }
+
+/* ======================================
+   13. CELULAR
+====================================== */
+
+@media (max-width: 599px) {
+
+    .product-card {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .product-photo {
+        width: 120px;
+        height: 120px;
+        align-self: center;
+    }
+
+}
+
